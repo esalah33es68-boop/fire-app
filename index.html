@@ -198,61 +198,76 @@
     .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
     .status-pill { font-size: 12px; color: #cbd5e1; }
     @media print {
-      body { background: #fff; padding: 0; }
-      .toolbar, .no-print, .del-year-btn { display: none !important; }
-      .sheet { box-shadow: none; border-radius: 0; max-width: 100%; }
-      .table-wrap { overflow: visible; }
-
-      body.print-qr h1,
-      body.print-qr .meta,
-      body.print-qr .table-wrap,
-      body.print-qr .notes-box,
-      body.print-qr .qr-panel .hint.no-print {
-        display: none !important;
+      @page { size: 58mm 58mm; margin: 2mm; }
+      body * { visibility: hidden !important; }
+      .qr-box, .qr-box * { visibility: visible !important; }
+      .cover-screen, .host-banner { display: none !important; }
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .sheet::before { display: none !important; }
+      .qr-box {
+        position: fixed !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 54mm !important;
+        height: 54mm !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 2mm !important;
+        border: 1px solid #0f172a !important;
+        border-radius: 3mm !important;
+        padding: 2mm !important;
+        background: #fff !important;
       }
-      body.print-qr .sheet {
-        padding: 0;
-        box-shadow: none;
-        width: auto;
-        max-width: none;
+      .qr-box img {
+        width: 36mm !important;
+        height: 36mm !important;
+        border: 0 !important;
       }
-      body.print-qr .qr-panel {
-        border: 0;
-        margin: 0;
-        padding: 0;
-        justify-content: flex-start;
-      }
-      body.print-qr .qr-box {
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        width: 58mm;
-        padding: 3mm;
-        border: 1px solid #0f172a;
-        border-radius: 4px;
-      }
-      body.print-qr .qr-box img {
-        width: 38mm;
-        height: 38mm;
-        border: 0;
-        border-radius: 0;
-      }
-      body.print-qr #qrLabelId {
+      #qrLabelId {
         display: block !important;
-        font-size: 11pt;
-        font-weight: 800;
-        color: #0f172a;
-        text-align: center;
+        font-size: 10pt !important;
+        font-weight: 800 !important;
+        color: #0f172a !important;
       }
-      body.print-qr #qrLinkText {
-        display: none;
-      }
+      #qrLinkText, .qr-box strong { display: none !important; }
     }
   </style>
 </head>
+<!-- Ownership Notice: Fire Extinguisher Inspection App | Authorized Host: esalah33es68-boop.github.io -->
 <body>
+  <div id="coverScreen" class="cover-screen" role="dialog" aria-modal="true" aria-label="Fire Extinguisher Inspection Cover">
+    <div class="cover-card">
+      <div class="cover-badge">SAFETY &amp; FIRE SYSTEM • OFFICIAL VIEW</div>
+      <div class="cover-icon" aria-hidden="true">
+        <svg width="40" height="40" viewBox="0 0 128 128">
+          <rect x="54" y="14" width="20" height="10" rx="3" fill="#fff"/>
+          <path d="M54 19 H36 L26 29" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+          <rect x="41" y="32" width="46" height="82" rx="15" fill="#fff"/>
+          <path d="M64 56 C70 64 74 69 74 75 A10 10 0 0 1 54 75 C54 69 59 64 64 56 Z" fill="#b91c1c"/>
+        </svg>
+      </div>
+      <h2>Fire Extinguisher Inspection</h2>
+      <p class="cover-sub">نظام متابعة فحص طفايات الحريق وطباعة ملصقات QR</p>
+      <div class="cover-id-box">Active Unit: <strong id="coverUnitId">FE-001</strong></div>
+      <div class="cover-pin-row">
+        <input id="coverPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (اختياري للتعديل)" />
+        <button id="unlockPinBtn" type="button" class="secondary-light">Unlock Edit</button>
+      </div>
+      <div class="cover-actions">
+        <button id="enterAppBtn" type="button" class="cover-enter">دخول للفحص (Read / Inspect)</button>
+      </div>
+      <div class="cover-note">© Islam Salah — Authorized domain: esalah33es68-boop.github.io</div>
+    </div>
+  </div>
+
+  <div id="hostBanner" class="host-banner">
+    تنبيه ملكية: هذا التطبيق مخصص للتشغيل على النطاق الرسمي <strong>esalah33es68-boop.github.io</strong>. بعض إجراءات الإدارة مقيدة خارج النطاق.
+  </div>
+
   <div class="toolbar">
-    <div class="status-pill" id="pwaStatus">Tap a cell: Empty → ✓ → ✗</div>
+    <div class="status-pill" id="pwaStatus">Tap a cell: Empty → ✓ → ✗ <span id="lockPill" class="lock-pill">🔒 Read-Only</span></div>
     <div class="btns">
       <div class="year-add-group">
         <input id="newYearInput" class="year-input" type="number" min="2000" max="2100" placeholder="Year (2030)" />
@@ -264,6 +279,7 @@
       <button id="clearBtn">Clear Marks</button>
       <button id="printQrBtn" type="button">Print QR</button>
       <button onclick="window.print()">Print</button>
+      <button id="openCoverBtn" type="button">Cover / Lock</button>
     </div>
   </div>
 
@@ -421,12 +437,95 @@
           delBtn.textContent = "×";
           delBtn.addEventListener("click", (e) => {
             e.stopPropagation();
+            if (!requireEditPin()) return;
             if (!confirm(`Remove year column ${y}? (Saved marks remain in storage)`)) return;
             const current = loadState();
             const currentYears = getYears(current).filter((item) => item !== y);
             current.years = currentYears.length ? currentYears : [...DEFAULT_YEARS];
             saveState(current);
-            renderGrid();
+        
+    // --- Domain Guard & Edit PIN Lock (client-side deterrence) ---
+    const ALLOWED_HOSTS = ["esalah33es68-boop.github.io", "localhost", "127.0.0.1"];
+    const ADMIN_PIN = "2026"; // غيّر الرمز ده قبل الرفع لو حابب
+    const isAuthorizedHost = ALLOWED_HOSTS.includes(location.hostname);
+    let editUnlocked = sessionStorage.getItem("fe_edit_unlocked") === "1";
+
+    const coverScreen = document.getElementById("coverScreen");
+    const coverUnitId = document.getElementById("coverUnitId");
+    const coverPinInput = document.getElementById("coverPinInput");
+    const lockPill = document.getElementById("lockPill");
+    const hostBanner = document.getElementById("hostBanner");
+
+    if (!isAuthorizedHost) {
+      hostBanner.classList.add("show");
+      editUnlocked = false;
+    }
+
+    function syncLockUi() {
+      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
+      if (editUnlocked && isAuthorizedHost) {
+        lockPill.textContent = "🔓 Edit Enabled";
+        lockPill.classList.add("unlocked");
+      } else {
+        lockPill.textContent = "🔒 Read-Only";
+        lockPill.classList.remove("unlocked");
+      }
+      ["addYearBtn", "resetYearsBtn", "clearBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !(editUnlocked && isAuthorizedHost);
+      });
+      [feLocEl, feTypeEl, lastAnnualEl, feNotesEl, newYearInputEl].forEach((el) => {
+        el.readOnly = !(editUnlocked && isAuthorizedHost);
+      });
+    }
+
+    function requireEditPin() {
+      if (editUnlocked && isAuthorizedHost) return true;
+      if (!isAuthorizedHost) {
+        alert("التعديل متاح فقط على النطاق الرسمي esalah33es68-boop.github.io");
+        return false;
+      }
+      const pin = prompt("أدخل رمز PIN لفتح التعديل / الحذف:");
+      if (pin === ADMIN_PIN) {
+        editUnlocked = true;
+        sessionStorage.setItem("fe_edit_unlocked", "1");
+        syncLockUi();
+        renderGrid();
+        return true;
+      }
+      alert("رمز PIN غير صحيح.");
+      return false;
+    }
+
+    document.getElementById("unlockPinBtn").addEventListener("click", () => {
+      if (!isAuthorizedHost) {
+        alert("التعديل متاح فقط على النطاق الرسمي.");
+        return;
+      }
+      if (coverPinInput.value.trim() === ADMIN_PIN) {
+        editUnlocked = true;
+        sessionStorage.setItem("fe_edit_unlocked", "1");
+        coverScreen.classList.add("hidden");
+        syncLockUi();
+        renderGrid();
+      } else {
+        alert("رمز PIN غير صحيح. يمكنك الدخول في وضع القراءة والطباعة.");
+      }
+    });
+
+    document.getElementById("enterAppBtn").addEventListener("click", () => {
+      coverScreen.classList.add("hidden");
+      syncLockUi();
+    });
+
+    document.getElementById("openCoverBtn").addEventListener("click", () => {
+      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
+      coverPinInput.value = "";
+      coverScreen.classList.remove("hidden");
+    });
+
+    syncLockUi();
+    renderGrid();
           });
           wrap.appendChild(delBtn);
         }
@@ -454,6 +553,7 @@
             (entry.date ? `<span class="cell-date">${entry.date}</span>` : "");
 
           td.addEventListener("click", () => {
+            if (!requireEditPin()) return;
             const current = loadState();
             current.marks = current.marks || {};
             const prev = current.marks[key]?.status || "";
@@ -472,6 +572,7 @@
     }
 
     function addYear() {
+      if (!requireEditPin()) return;
       const yr = Number(newYearInputEl.value);
       if (!Number.isInteger(yr) || yr < 2000 || yr > 2100) {
         alert("Enter a valid 4-digit year (2000–2100).");
@@ -490,6 +591,7 @@
     }
 
     function resetYears() {
+      if (!requireEditPin()) return;
       if (!confirm("Restore default years (2027, 2028, 2029)? Saved marks will stay.")) return;
       const state = loadState();
       state.years = [...DEFAULT_YEARS];
@@ -525,6 +627,7 @@
     });
 
     document.getElementById("clearBtn").addEventListener("click", () => {
+      if (!requireEditPin()) return;
       if (!confirm("Clear all marks for " + (feIdEl.value || "this extinguisher") + "?")) return;
       const state = loadState();
       state.marks = {};
