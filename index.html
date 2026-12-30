@@ -56,12 +56,16 @@
       background: #334155;
       color: #fff;
     }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     button.primary { background: var(--accent); }
     button.secondary-light {
       background: #e2e8f0;
       color: #0f172a;
     }
-    button:hover { opacity: 0.92; }
+    button:hover:not(:disabled) { opacity: 0.92; }
     .year-add-group {
       display: flex;
       gap: 6px;
@@ -77,11 +81,29 @@
     .sheet {
       width: 100%;
       max-width: 900px;
-      background: var(--card);
+      background-color: #fcfcfd;
+      background-image:
+        radial-gradient(rgba(185, 28, 28, 0.045) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,0.92), rgba(248,250,252,0.96));
+      background-size: 22px 22px, 100% 100%;
       border-radius: 12px;
       padding: 18px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
     }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.045;
+      background-repeat: no-repeat;
+      background-position: center 58%;
+      background-size: 290px 290px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='54' y='16' width='20' height='10' rx='3' fill='%230f172a'/%3E%3Cpath d='M54 21 H38 L28 31' fill='none' stroke='%230f172a' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='42' y='34' width='44' height='78' rx='14' fill='%23b91c1c'/%3E%3Crect x='47' y='52' width='34' height='26' rx='4' fill='%23ffffff'/%3E%3Cpath d='M64 57 C69 63 72 67 72 71 A8 8 0 0 1 56 71 C56 67 60 63 64 57 Z' fill='%23b91c1c'/%3E%3C/svg%3E");
+    }
+    .sheet > * { position: relative; z-index: 1; }
     h1 {
       margin: 0 0 12px;
       text-align: center;
@@ -196,7 +218,111 @@
       background: #fff;
     }
     .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
-    .status-pill { font-size: 12px; color: #cbd5e1; }
+    .status-pill { font-size: 12px; color: #cbd5e1; display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #334155;
+      color: #f8fafc;
+    }
+    .lock-pill.unlocked {
+      background: #14532d;
+      color: #86efac;
+    }
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(185, 28, 28, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(234, 88, 12, 0.16), transparent 45%),
+        #0b1220;
+    }
+    .cover-screen.hidden { display: none; }
+    .cover-card {
+      width: 100%;
+      max-width: 440px;
+      background: #111827;
+      color: #f8fafc;
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(185, 28, 28, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .cover-icon {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #dc2626, #7f1d1d);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 26px rgba(185, 28, 28, 0.4);
+    }
+    .cover-card h2 { margin: 0 0 6px; font-size: 21px; }
+    .cover-sub { margin: 0 0 16px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    .cover-id-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .cover-pin-row { display: flex; gap: 8px; margin-bottom: 14px; }
+    .cover-pin-row input {
+      flex: 1;
+      border: 1.5px solid #475569;
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    .cover-actions { display: flex; flex-direction: column; gap: 8px; }
+    .cover-enter { width: 100%; padding: 11px 14px; font-size: 14px; background: #dc2626; }
+    .cover-note { margin-top: 12px; font-size: 11px; color: #94a3b8; }
+    .host-banner {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      background: #7f1d1d;
+      color: #fef2f2;
+      border: 1px solid #f87171;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .host-banner.show { display: block; }
     @media print {
       @page { size: 58mm 58mm; margin: 2mm; }
       body * { visibility: hidden !important; }
@@ -252,7 +378,7 @@
       <p class="cover-sub">نظام متابعة فحص طفايات الحريق وطباعة ملصقات QR</p>
       <div class="cover-id-box">Active Unit: <strong id="coverUnitId">FE-001</strong></div>
       <div class="cover-pin-row">
-        <input id="coverPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (اختياري للتعديل)" />
+        <input id="coverPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (2026)" />
         <button id="unlockPinBtn" type="button" class="secondary-light">Unlock Edit</button>
       </div>
       <div class="cover-actions">
@@ -267,7 +393,10 @@
   </div>
 
   <div class="toolbar">
-    <div class="status-pill" id="pwaStatus">Tap a cell: Empty → ✓ → ✗ <span id="lockPill" class="lock-pill">🔒 Read-Only</span></div>
+    <div class="status-pill" id="pwaStatus">
+      <span>Tap a cell: Empty → ✓ → ✗</span>
+      <span id="lockPill" class="lock-pill">🔒 Read-Only</span>
+    </div>
     <div class="btns">
       <div class="year-add-group">
         <input id="newYearInput" class="year-input" type="number" min="2000" max="2100" placeholder="Year (2030)" />
@@ -336,6 +465,9 @@
     const BASE_PUBLIC_URL = "https://esalah33es68-boop.github.io/fire-app/";
     const DEFAULT_YEARS = [2027, 2028, 2029];
     const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEPT","OCT","NOV","DEC"];
+    const ALLOWED_HOSTS = ["esalah33es68-boop.github.io", "localhost", "127.0.0.1"];
+    const ADMIN_PIN = "2026";
+
     const params = new URLSearchParams(location.search);
     const initialId = (params.get("id") || "FE-001").trim() || "FE-001";
 
@@ -350,8 +482,57 @@
     const gridBody = document.getElementById("gridBody");
     const qrImg = document.getElementById("qrImg");
     const qrLinkText = document.getElementById("qrLinkText");
+    const coverScreen = document.getElementById("coverScreen");
+    const coverUnitId = document.getElementById("coverUnitId");
+    const coverPinInput = document.getElementById("coverPinInput");
+    const lockPill = document.getElementById("lockPill");
+    const hostBanner = document.getElementById("hostBanner");
 
     feIdEl.value = initialId;
+
+    const isAuthorizedHost = !location.hostname || ALLOWED_HOSTS.includes(location.hostname);
+    let editUnlocked = sessionStorage.getItem("fe_edit_unlocked") === "1" && isAuthorizedHost;
+
+    if (!isAuthorizedHost) {
+      hostBanner.classList.add("show");
+    }
+
+    function syncLockUi() {
+      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
+      const canEdit = editUnlocked && isAuthorizedHost;
+      if (canEdit) {
+        lockPill.textContent = "🔓 Edit Enabled";
+        lockPill.classList.add("unlocked");
+      } else {
+        lockPill.textContent = "🔒 Read-Only";
+        lockPill.classList.remove("unlocked");
+      }
+      ["addYearBtn", "resetYearsBtn", "clearBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !canEdit;
+      });
+      [feLocEl, feTypeEl, lastAnnualEl, feNotesEl, newYearInputEl].forEach((el) => {
+        el.readOnly = !canEdit;
+      });
+    }
+
+    function requireEditPin() {
+      if (editUnlocked && isAuthorizedHost) return true;
+      if (!isAuthorizedHost) {
+        alert("التعديل متاح فقط على النطاق الرسمي esalah33es68-boop.github.io");
+        return false;
+      }
+      const pin = prompt("أدخل رمز PIN لفتح التعديل / الحذف:");
+      if (pin !== null && pin.trim() === ADMIN_PIN) {
+        editUnlocked = true;
+        sessionStorage.setItem("fe_edit_unlocked", "1");
+        syncLockUi();
+        renderGrid();
+        return true;
+      }
+      alert("رمز PIN غير صحيح.");
+      return false;
+    }
 
     function storageKey() {
       return "fe_inspection_" + (feIdEl.value.trim() || "FE-001");
@@ -443,89 +624,7 @@
             const currentYears = getYears(current).filter((item) => item !== y);
             current.years = currentYears.length ? currentYears : [...DEFAULT_YEARS];
             saveState(current);
-        
-    // --- Domain Guard & Edit PIN Lock (client-side deterrence) ---
-    const ALLOWED_HOSTS = ["esalah33es68-boop.github.io", "localhost", "127.0.0.1"];
-    const ADMIN_PIN = "2026"; // غيّر الرمز ده قبل الرفع لو حابب
-    const isAuthorizedHost = ALLOWED_HOSTS.includes(location.hostname);
-    let editUnlocked = sessionStorage.getItem("fe_edit_unlocked") === "1";
-
-    const coverScreen = document.getElementById("coverScreen");
-    const coverUnitId = document.getElementById("coverUnitId");
-    const coverPinInput = document.getElementById("coverPinInput");
-    const lockPill = document.getElementById("lockPill");
-    const hostBanner = document.getElementById("hostBanner");
-
-    if (!isAuthorizedHost) {
-      hostBanner.classList.add("show");
-      editUnlocked = false;
-    }
-
-    function syncLockUi() {
-      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
-      if (editUnlocked && isAuthorizedHost) {
-        lockPill.textContent = "🔓 Edit Enabled";
-        lockPill.classList.add("unlocked");
-      } else {
-        lockPill.textContent = "🔒 Read-Only";
-        lockPill.classList.remove("unlocked");
-      }
-      ["addYearBtn", "resetYearsBtn", "clearBtn"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = !(editUnlocked && isAuthorizedHost);
-      });
-      [feLocEl, feTypeEl, lastAnnualEl, feNotesEl, newYearInputEl].forEach((el) => {
-        el.readOnly = !(editUnlocked && isAuthorizedHost);
-      });
-    }
-
-    function requireEditPin() {
-      if (editUnlocked && isAuthorizedHost) return true;
-      if (!isAuthorizedHost) {
-        alert("التعديل متاح فقط على النطاق الرسمي esalah33es68-boop.github.io");
-        return false;
-      }
-      const pin = prompt("أدخل رمز PIN لفتح التعديل / الحذف:");
-      if (pin === ADMIN_PIN) {
-        editUnlocked = true;
-        sessionStorage.setItem("fe_edit_unlocked", "1");
-        syncLockUi();
-        renderGrid();
-        return true;
-      }
-      alert("رمز PIN غير صحيح.");
-      return false;
-    }
-
-    document.getElementById("unlockPinBtn").addEventListener("click", () => {
-      if (!isAuthorizedHost) {
-        alert("التعديل متاح فقط على النطاق الرسمي.");
-        return;
-      }
-      if (coverPinInput.value.trim() === ADMIN_PIN) {
-        editUnlocked = true;
-        sessionStorage.setItem("fe_edit_unlocked", "1");
-        coverScreen.classList.add("hidden");
-        syncLockUi();
-        renderGrid();
-      } else {
-        alert("رمز PIN غير صحيح. يمكنك الدخول في وضع القراءة والطباعة.");
-      }
-    });
-
-    document.getElementById("enterAppBtn").addEventListener("click", () => {
-      coverScreen.classList.add("hidden");
-      syncLockUi();
-    });
-
-    document.getElementById("openCoverBtn").addEventListener("click", () => {
-      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
-      coverPinInput.value = "";
-      coverScreen.classList.remove("hidden");
-    });
-
-    syncLockUi();
-    renderGrid();
+            renderGrid();
           });
           wrap.appendChild(delBtn);
         }
@@ -568,6 +667,7 @@
         });
         gridBody.appendChild(tr);
       });
+      syncLockUi();
       updateQr();
     }
 
@@ -599,6 +699,33 @@
       renderGrid();
     }
 
+    document.getElementById("unlockPinBtn").addEventListener("click", () => {
+      if (!isAuthorizedHost) {
+        alert("التعديل متاح فقط على النطاق الرسمي.");
+        return;
+      }
+      if (coverPinInput.value.trim() === ADMIN_PIN) {
+        editUnlocked = true;
+        sessionStorage.setItem("fe_edit_unlocked", "1");
+        coverScreen.classList.add("hidden");
+        syncLockUi();
+        renderGrid();
+      } else {
+        alert("رمز PIN غير صحيح. يمكنك الدخول في وضع القراءة والطباعة.");
+      }
+    });
+
+    document.getElementById("enterAppBtn").addEventListener("click", () => {
+      coverScreen.classList.add("hidden");
+      syncLockUi();
+    });
+
+    document.getElementById("openCoverBtn").addEventListener("click", () => {
+      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
+      coverPinInput.value = "";
+      coverScreen.classList.remove("hidden");
+    });
+
     document.getElementById("addYearBtn").addEventListener("click", addYear);
     document.getElementById("resetYearsBtn").addEventListener("click", resetYears);
     newYearInputEl.addEventListener("keydown", (e) => {
@@ -607,6 +734,7 @@
 
     [feLocEl, feTypeEl, lastAnnualEl, feNotesEl].forEach((el) => {
       el.addEventListener("input", () => {
+        if (!editUnlocked || !isAuthorizedHost) return;
         const state = loadState();
         state.loc = feLocEl.value;
         state.type = feTypeEl.value;
@@ -644,7 +772,7 @@
       document.body.classList.remove("print-qr");
     });
 
-        document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(shareUrl());
         alert("Link copied!");
