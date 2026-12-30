@@ -32,7 +32,7 @@
     }
     .toolbar {
       width: 100%;
-      max-width: 860px;
+      max-width: 900px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
@@ -48,7 +48,7 @@
       border: 0;
       border-radius: 8px;
       padding: 8px 12px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
     }
     button {
@@ -57,6 +57,10 @@
       color: #fff;
     }
     button.primary { background: var(--accent); }
+    button.secondary-light {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
     button:hover { opacity: 0.92; }
     .year-add-group {
       display: flex;
@@ -64,14 +68,15 @@
       align-items: center;
     }
     .year-input {
-      width: 92px;
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #475569;
+      width: 104px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1.5px solid #94a3b8;
     }
+    .year-input::placeholder { color: #64748b; }
     .sheet {
       width: 100%;
-      max-width: 860px;
+      max-width: 900px;
       background: var(--card);
       border-radius: 12px;
       padding: 18px;
@@ -113,9 +118,7 @@
       color: var(--muted);
       font-weight: 600;
     }
-    .table-wrap {
-      overflow-x: auto;
-    }
+    .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       min-width: 480px;
@@ -139,11 +142,12 @@
       gap: 6px;
     }
     .del-year-btn {
-      background: transparent;
+      background: #fee2e2;
       color: var(--bad);
-      padding: 0 4px;
-      font-size: 13px;
+      padding: 2px 6px;
+      font-size: 12px;
       line-height: 1;
+      border-radius: 6px;
     }
     td.cell {
       cursor: pointer;
@@ -162,9 +166,7 @@
       color: var(--muted);
       margin-top: 2px;
     }
-    .notes-box {
-      margin-top: 14px;
-    }
+    .notes-box { margin-top: 14px; }
     .notes-box textarea {
       width: 100%;
       min-height: 78px;
@@ -208,8 +210,9 @@
     <div class="status-pill" id="pwaStatus">Tap a cell: Empty → ✓ → ✗</div>
     <div class="btns">
       <div class="year-add-group">
-        <input id="newYearInput" class="year-input" type="number" min="2000" max="2100" placeholder="2030" />
+        <input id="newYearInput" class="year-input" type="number" min="2000" max="2100" placeholder="Year (2030)" />
         <button id="addYearBtn" type="button">+ Add Year</button>
+        <button id="resetYearsBtn" type="button" class="secondary-light">Reset Years</button>
       </div>
       <button id="installBtn" style="display:none;" class="primary">Install App</button>
       <button id="copyUrlBtn">Copy Link</button>
@@ -267,6 +270,7 @@
   </div>
 
   <script>
+    const BASE_PUBLIC_URL = "https://esalah33es68-boop.github.io/fire-app/";
     const DEFAULT_YEARS = [2027, 2028, 2029];
     const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEPT","OCT","NOV","DEC"];
     const params = new URLSearchParams(location.search);
@@ -303,6 +307,10 @@
     }
 
     function shareUrl() {
+      const id = encodeURIComponent(feIdEl.value.trim() || "FE-001");
+      if (location.protocol === "file:") {
+        return BASE_PUBLIC_URL + "?id=" + id;
+      }
       const u = new URL(location.href);
       u.searchParams.set("id", feIdEl.value.trim() || "FE-001");
       return u.toString();
@@ -363,10 +371,10 @@
           delBtn.textContent = "×";
           delBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (!confirm(`Remove year ${y}?`)) return;
+            if (!confirm(`Remove year column ${y}? (Saved marks remain in storage)`)) return;
             const current = loadState();
             const currentYears = getYears(current).filter((item) => item !== y);
-            current.years = currentYears.length ? currentYears : DEFAULT_YEARS;
+            current.years = currentYears.length ? currentYears : [...DEFAULT_YEARS];
             saveState(current);
             renderGrid();
           });
@@ -431,7 +439,16 @@
       renderGrid();
     }
 
+    function resetYears() {
+      if (!confirm("Restore default years (2027, 2028, 2029)? Saved marks will stay.")) return;
+      const state = loadState();
+      state.years = [...DEFAULT_YEARS];
+      saveState(state);
+      renderGrid();
+    }
+
     document.getElementById("addYearBtn").addEventListener("click", addYear);
+    document.getElementById("resetYearsBtn").addEventListener("click", resetYears);
     newYearInputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") addYear();
     });
@@ -449,9 +466,11 @@
     });
 
     feIdEl.addEventListener("change", () => {
-      const u = new URL(location.href);
-      u.searchParams.set("id", feIdEl.value.trim() || "FE-001");
-      history.replaceState(null, "", u.toString());
+      if (location.protocol !== "file:") {
+        const u = new URL(location.href);
+        u.searchParams.set("id", feIdEl.value.trim() || "FE-001");
+        history.replaceState(null, "", u.toString());
+      }
       renderGrid();
     });
 
