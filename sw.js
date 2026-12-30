@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fire-app-v2';
+const CACHE_NAME = 'fire-app-v3';
 const ASSETS = [
   './',
   './index.html',

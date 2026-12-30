@@ -202,6 +202,51 @@
       .toolbar, .no-print, .del-year-btn { display: none !important; }
       .sheet { box-shadow: none; border-radius: 0; max-width: 100%; }
       .table-wrap { overflow: visible; }
+
+      body.print-qr h1,
+      body.print-qr .meta,
+      body.print-qr .table-wrap,
+      body.print-qr .notes-box,
+      body.print-qr .qr-panel .hint.no-print {
+        display: none !important;
+      }
+      body.print-qr .sheet {
+        padding: 0;
+        box-shadow: none;
+        width: auto;
+        max-width: none;
+      }
+      body.print-qr .qr-panel {
+        border: 0;
+        margin: 0;
+        padding: 0;
+        justify-content: flex-start;
+      }
+      body.print-qr .qr-box {
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: 58mm;
+        padding: 3mm;
+        border: 1px solid #0f172a;
+        border-radius: 4px;
+      }
+      body.print-qr .qr-box img {
+        width: 38mm;
+        height: 38mm;
+        border: 0;
+        border-radius: 0;
+      }
+      body.print-qr #qrLabelId {
+        display: block !important;
+        font-size: 11pt;
+        font-weight: 800;
+        color: #0f172a;
+        text-align: center;
+      }
+      body.print-qr #qrLinkText {
+        display: none;
+      }
     }
   </style>
 </head>
@@ -217,6 +262,7 @@
       <button id="installBtn" style="display:none;" class="primary">Install App</button>
       <button id="copyUrlBtn">Copy Link</button>
       <button id="clearBtn">Clear Marks</button>
+      <button id="printQrBtn" type="button">Print QR</button>
       <button onclick="window.print()">Print</button>
     </div>
   </div>
@@ -258,6 +304,7 @@
       <div class="qr-box">
         <img id="qrImg" alt="QR Code" />
         <div class="hint">
+          <div id="qrLabelId" style="display:none;"></div>
           <div><strong>QR Code for this Extinguisher</strong></div>
           <div id="qrLinkText" style="word-break:break-all;"></div>
         </div>
@@ -318,6 +365,9 @@
 
     function updateQr() {
       const url = shareUrl();
+      const id = feIdEl.value.trim() || "FE-001";
+      const labelEl = document.getElementById("qrLabelId");
+      if (labelEl) labelEl.textContent = id;
       qrLinkText.textContent = url;
       qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=" + encodeURIComponent(url);
     }
@@ -482,7 +532,16 @@
       renderGrid();
     });
 
-    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+    document.getElementById("printQrBtn").addEventListener("click", () => {
+      updateQr();
+      document.body.classList.add("print-qr");
+      window.print();
+    });
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("print-qr");
+    });
+
+        document.getElementById("copyUrlBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(shareUrl());
         alert("Link copied!");
