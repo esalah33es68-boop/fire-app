@@ -28,7 +28,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      min-height: 100vh;
     }
     .toolbar {
       width: 100%;
@@ -56,32 +57,97 @@
       background: #334155;
       color: #fff;
     }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     button.primary { background: var(--accent); }
     button.secondary-light {
       background: #e2e8f0;
       color: #0f172a;
     }
-    button:hover { opacity: 0.92; }
+    button:hover:not(:disabled) { opacity: 0.92; }
     .year-add-group {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
     }
     .year-input {
-      width: 104px;
+      width: 108px;
       background: #ffffff;
       color: #0f172a;
       border: 1.5px solid #94a3b8;
     }
     .year-input::placeholder { color: #64748b; }
+    .status-pill {
+      font-size: 12px;
+      color: #cbd5e1;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #334155;
+      color: #f8fafc;
+    }
+    .lock-pill.unlocked {
+      background: #14532d;
+      color: #86efac;
+    }
+    .host-banner {
+      display: none;
+      width: 100%;
+      max-width: 900px;
+      background: #7f1d1d;
+      color: #fef2f2;
+      border: 1px solid #f87171;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .host-banner.show { display: block; }
+
+    /* Inner Fire-The Sheet & Watermark */
     .sheet {
       width: 100%;
       max-width: 900px;
-      background: var(--card);
+      background-color: #fcfcfd;
+      background-image:
+        radial-gradient(rgba(185, 28, 28, 0.045) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,0.93), rgba(248,250,252,0.97));
+      background-size: 22px 22px, 100% 100%;
       border-radius: 12px;
       padding: 18px;
       box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      position: relative;
+      overflow: hidden;
     }
+    .sheet::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-repeat: no-repeat;
+      background-position: center 56%;
+      background-size: 280px auto;
+      background-image:
+        url("./fire-bg.png"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='54' y='16' width='20' height='10' rx='3' fill='%230f172a'/%3E%3Cpath d='M54 21 H38 L28 31' fill='none' stroke='%230f172a' stroke-width='6' stroke-linecap='round'/%3E%3Crect x='42' y='34' width='44' height='78' rx='14' fill='%23b91c1c'/%3E%3Crect x='47' y='52' width='34' height='26' rx='4' fill='%23ffffff'/%3E%3Cpath d='M64 57 C69 63 72 67 72 71 A8 8 0 0 1 56 71 C56 67 60 63 64 57 Z' fill='%23b91c1c'/%3E%3C/svg%3E");
+    }
+    .sheet > * { position: relative; z-index: 1; }
+
     h1 {
       margin: 0 0 12px;
       text-align: center;
@@ -112,6 +178,7 @@
       font-weight: 600;
       color: var(--ink);
       font-family: inherit;
+      background: rgba(255,255,255,0.92);
     }
     .due-hint {
       font-size: 11px;
@@ -124,6 +191,7 @@
       min-width: 480px;
       border-collapse: collapse;
       table-layout: fixed;
+      background: rgba(255,255,255,0.9);
     }
     th, td {
       border: 1.5px solid var(--ink);
@@ -196,7 +264,93 @@
       background: #fff;
     }
     .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
-    .status-pill { font-size: 12px; color: #cbd5e1; }
+
+    /* Front Cover Modal */
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(185, 28, 28, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(234, 88, 12, 0.16), transparent 45%),
+        #0b1220;
+    }
+    .cover-screen.hidden { display: none; }
+    .cover-card {
+      width: 100%;
+      max-width: 440px;
+      background: #111827;
+      color: #f8fafc;
+      border: 1px solid rgba(248, 113, 113, 0.32);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      text-align: center;
+    }
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(185, 28, 28, 0.22);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.38);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .cover-icon {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 12px;
+      border-radius: 18px;
+      overflow: hidden;
+      background: linear-gradient(145deg, #dc2626, #7f1d1d);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 26px rgba(185, 28, 28, 0.4);
+      border: 2px solid rgba(255,255,255,0.18);
+    }
+    .cover-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .cover-card h2 { margin: 0 0 6px; font-size: 21px; }
+    .cover-sub { margin: 0 0 16px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+    .cover-id-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+    .cover-pin-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .cover-pin-row input {
+      flex: 1;
+      border: 1.5px solid #475569;
+      border-radius: 8px;
+      padding: 9px 12px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+    .cover-actions { display: flex; flex-direction: column; gap: 8px; }
+    .cover-enter { width: 100%; padding: 11px 14px; font-size: 14px; background: #dc2626; }
+    .cover-note { margin-top: 12px; font-size: 11px; color: #94a3b8; }
+
+    /* 58mm QR-only Print */
     @media print {
       @page { size: 58mm 58mm; margin: 2mm; }
       body * { visibility: hidden !important; }
@@ -241,7 +395,8 @@
     <div class="cover-card">
       <div class="cover-badge">SAFETY &amp; FIRE SYSTEM • OFFICIAL VIEW</div>
       <div class="cover-icon" aria-hidden="true">
-        <svg width="40" height="40" viewBox="0 0 128 128">
+        <img id="coverIconImg" src="./icon-192.png" alt="Fire Extinguisher Icon" onerror="this.style.display='none'; document.getElementById('coverIconFallback').style.display='block';" />
+        <svg id="coverIconFallback" style="display:none;" width="40" height="40" viewBox="0 0 128 128">
           <rect x="54" y="14" width="20" height="10" rx="3" fill="#fff"/>
           <path d="M54 19 H36 L26 29" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
           <rect x="41" y="32" width="46" height="82" rx="15" fill="#fff"/>
@@ -252,7 +407,7 @@
       <p class="cover-sub">نظام متابعة فحص طفايات الحريق وطباعة ملصقات QR</p>
       <div class="cover-id-box">Active Unit: <strong id="coverUnitId">FE-001</strong></div>
       <div class="cover-pin-row">
-        <input id="coverPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (اختياري للتعديل)" />
+        <input id="coverPinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN (الافتراضي 2026)" />
         <button id="unlockPinBtn" type="button" class="secondary-light">Unlock Edit</button>
       </div>
       <div class="cover-actions">
@@ -268,7 +423,10 @@
   </div>
 
   <div class="toolbar">
-    <div class="status-pill" id="pwaStatus">Tap a cell: Empty → ✓ → ✗ <span id="lockPill" class="lock-pill">🔒 Read-Only</span></div>
+    <div class="status-pill" id="pwaStatus">
+      <span>Tap a cell: Empty → ✓ → ✗</span>
+      <span id="lockPill" class="lock-pill">🔒 Read-Only</span>
+    </div>
     <div class="btns">
       <div class="year-add-group">
         <input id="newYearInput" class="year-input" type="number" min="2000" max="2100" placeholder="Year (2030)" />
@@ -279,7 +437,6 @@
       <button id="copyUrlBtn">Copy Link</button>
       <button id="clearBtn">Clear Marks</button>
       <button id="printQrBtn" type="button">Print QR</button>
-      <button onclick="window.print()">Print</button>
       <button id="setPinBtn" type="button">Set PIN</button>
       <button id="openCoverBtn" type="button">Cover / Lock</button>
     </div>
@@ -329,7 +486,7 @@
       </div>
       <div class="hint no-print">
         Saved locally in this browser per Extinguisher No.<br />
-        For multi-device sync, connect a cloud sheet/API.
+        App-wide PIN protects edits across all units.
       </div>
     </div>
   </div>
@@ -338,6 +495,11 @@
     const BASE_PUBLIC_URL = "https://esalah33es68-boop.github.io/fire-app/";
     const DEFAULT_YEARS = [2027, 2028, 2029];
     const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEPT","OCT","NOV","DEC"];
+    const ALLOWED_HOSTS = ["esalah33es68-boop.github.io", "localhost", "127.0.0.1"];
+    const DEFAULT_APP_PIN = "2026";
+    const APP_PIN_STORAGE_KEY = "fe_app_admin_pin_hash_v1";
+    const APP_SESSION_KEY = "fe_edit_unlocked";
+
     const params = new URLSearchParams(location.search);
     const initialId = (params.get("id") || "FE-001").trim() || "FE-001";
 
@@ -352,8 +514,133 @@
     const gridBody = document.getElementById("gridBody");
     const qrImg = document.getElementById("qrImg");
     const qrLinkText = document.getElementById("qrLinkText");
+    const coverScreen = document.getElementById("coverScreen");
+    const coverUnitId = document.getElementById("coverUnitId");
+    const coverPinInput = document.getElementById("coverPinInput");
+    const lockPill = document.getElementById("lockPill");
+    const hostBanner = document.getElementById("hostBanner");
 
     feIdEl.value = initialId;
+
+    const isAuthorizedHost = !location.hostname || ALLOWED_HOSTS.includes(location.hostname);
+    let editUnlocked = sessionStorage.getItem(APP_SESSION_KEY) === "1" && isAuthorizedHost;
+    if (!isAuthorizedHost) hostBanner.classList.add("show");
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    async function hashPin(pin) {
+      const clean = String(pin || "").trim();
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode("fire-app-pin:" + clean));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+      return "fnv:" + simpleHash("fire-app-pin:" + clean);
+    }
+
+    function getStoredPinRecord() {
+      try {
+        return JSON.parse(localStorage.getItem(APP_PIN_STORAGE_KEY) || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    async function verifyAppPin(pin) {
+      const clean = String(pin || "").trim();
+      if (!clean) return false;
+      const rec = getStoredPinRecord();
+      const candidateHash = await hashPin(clean);
+      if (rec && rec.hash) return candidateHash === rec.hash;
+      const defaultHash = await hashPin(DEFAULT_APP_PIN);
+      return candidateHash === defaultHash || clean === DEFAULT_APP_PIN;
+    }
+
+    async function setAppPinInteractive() {
+      if (!isAuthorizedHost) {
+        alert("تعيين رمز PIN متاح فقط على النطاق الرسمي esalah33es68-boop.github.io");
+        return;
+      }
+      const rec = getStoredPinRecord();
+      if (!editUnlocked || rec) {
+        const currentPin = prompt("أدخل رمز PIN الحالي للبرنامج (الافتراضي 2026):");
+        if (currentPin === null) return;
+        const ok = await verifyAppPin(currentPin);
+        if (!ok) {
+          alert("رمز PIN الحالي غير صحيح.");
+          return;
+        }
+      }
+      const nextPin = prompt("أدخل رمز PIN الجديد للبرنامج (4 إلى 8 أرقام):");
+      if (nextPin === null) return;
+      const cleanNext = nextPin.trim();
+      if (!/^\d{4,8}$/.test(cleanNext)) {
+        alert("الرمز يجب أن يكون من 4 إلى 8 أرقام.");
+        return;
+      }
+      const confirmPin = prompt("أعد إدخال رمز PIN الجديد للتأكيد:");
+      if (confirmPin === null || confirmPin.trim() !== cleanNext) {
+        alert("الرمزان غير متطابقين.");
+        return;
+      }
+      const nextHash = await hashPin(cleanNext);
+      localStorage.setItem(APP_PIN_STORAGE_KEY, JSON.stringify({ hash: nextHash, updatedAt: new Date().toISOString() }));
+      editUnlocked = true;
+      sessionStorage.setItem(APP_SESSION_KEY, "1");
+      syncLockUi();
+      renderGrid();
+      alert("تم تعيين رمز PIN الجديد للبرنامج بالكامل.");
+    }
+
+    function syncLockUi() {
+      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
+      const canEdit = editUnlocked && isAuthorizedHost;
+      if (canEdit) {
+        lockPill.textContent = "🔓 Edit Enabled";
+        lockPill.classList.add("unlocked");
+      } else {
+        lockPill.textContent = "🔒 Read-Only";
+        lockPill.classList.remove("unlocked");
+      }
+      ["addYearBtn", "resetYearsBtn", "clearBtn"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = !canEdit;
+      });
+      [feLocEl, feTypeEl, lastAnnualEl, feNotesEl, newYearInputEl].forEach((el) => {
+        el.readOnly = !canEdit;
+      });
+    }
+
+    function requireEditPin(onSuccess) {
+      if (editUnlocked && isAuthorizedHost) {
+        if (typeof onSuccess === "function") onSuccess();
+        return true;
+      }
+      if (!isAuthorizedHost) {
+        alert("التعديل متاح فقط على النطاق الرسمي esalah33es68-boop.github.io");
+        return false;
+      }
+      const pin = prompt("أدخل رمز PIN الخاص بالبرنامج لفتح التعديل / الحذف:");
+      if (pin === null) return false;
+      verifyAppPin(pin).then((ok) => {
+        if (ok) {
+          editUnlocked = true;
+          sessionStorage.setItem(APP_SESSION_KEY, "1");
+          syncLockUi();
+          renderGrid();
+          if (typeof onSuccess === "function") onSuccess();
+        } else {
+          alert("رمز PIN غير صحيح.");
+        }
+      });
+      return false;
+    }
 
     function storageKey() {
       return "fe_inspection_" + (feIdEl.value.trim() || "FE-001");
@@ -373,9 +660,7 @@
 
     function shareUrl() {
       const id = encodeURIComponent(feIdEl.value.trim() || "FE-001");
-      if (location.protocol === "file:") {
-        return BASE_PUBLIC_URL + "?id=" + id;
-      }
+      if (location.protocol === "file:") return BASE_PUBLIC_URL + "?id=" + id;
       const u = new URL(location.href);
       u.searchParams.set("id", feIdEl.value.trim() || "FE-001");
       return u.toString();
@@ -409,6 +694,17 @@
       return [...new Set(raw.map((y) => Number(y)).filter((y) => Number.isInteger(y) && y >= 2000 && y <= 2100))].sort((a, b) => a - b);
     }
 
+    function toggleCell(key) {
+      const current = loadState();
+      current.marks = current.marks || {};
+      const prev = current.marks[key]?.status || "";
+      const next = prev === "" ? "ok" : prev === "ok" ? "bad" : "";
+      const dateStr = next ? new Date().toISOString().slice(0, 10) : "";
+      current.marks[key] = { status: next, date: dateStr };
+      saveState(current);
+      renderGrid();
+    }
+
     function renderGrid() {
       const state = loadState();
       const years = getYears(state);
@@ -439,175 +735,15 @@
           delBtn.textContent = "×";
           delBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            if (!requireEditPin()) return;
-            if (!confirm(`Remove year column ${y}? (Saved marks remain in storage)`)) return;
-            const current = loadState();
-            const currentYears = getYears(current).filter((item) => item !== y);
-            current.years = currentYears.length ? currentYears : [...DEFAULT_YEARS];
-            saveState(current);
-        
-    // --- Domain Guard & Edit PIN Lock (client-side deterrence) ---
-    const ALLOWED_HOSTS = ["esalah33es68-boop.github.io", "localhost", "127.0.0.1"];
-    const DEFAULT_APP_PIN = "2026";
-    const APP_PIN_STORAGE_KEY = "fe_app_admin_pin_hash_v1";
-    const APP_SESSION_KEY = "fe_edit_unlocked";
-    const isAuthorizedHost = ALLOWED_HOSTS.includes(location.hostname);
-    let editUnlocked = sessionStorage.getItem(APP_SESSION_KEY) === "1";
-
-    function simpleHash(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return (h >>> 0).toString(16);
-    }
-
-    async function hashPin(pin) {
-      const clean = String(pin || "").trim();
-      if (crypto && crypto.subtle) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fire-app-pin:" + clean));
-        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      }
-      return "fnv:" + simpleHash("fire-app-pin:" + clean);
-    }
-
-    function getStoredPinRecord() {
-      try {
-        return JSON.parse(localStorage.getItem(APP_PIN_STORAGE_KEY) || "null");
-      } catch {
-        return null;
-      }
-    }
-
-    async function verifyAppPin(pin) {
-      const clean = String(pin || "").trim();
-      if (!clean) return false;
-      const rec = getStoredPinRecord();
-      const candidateHash = await hashPin(clean);
-      if (rec && rec.hash) {
-        return candidateHash === rec.hash;
-      }
-      const defaultHash = await hashPin(DEFAULT_APP_PIN);
-      return candidateHash === defaultHash || clean === DEFAULT_APP_PIN;
-    }
-
-    async function setAppPinInteractive() {
-      if (!isAuthorizedHost) {
-        alert("تعيين رمز PIN متاح فقط على النطاق الرسمي esalah33es68-boop.github.io");
-        return;
-      }
-      const currentPin = prompt("أدخل رمز PIN الحالي للبرنامج (الافتراضي 2026):");
-      if (currentPin === null) return;
-      const ok = await verifyAppPin(currentPin);
-      if (!ok) {
-        alert("رمز PIN الحالي غير صحيح.");
-        return;
-      }
-      const nextPin = prompt("أدخل رمز PIN الجديد للبرنامج (4 إلى 8 أرقام):");
-      if (nextPin === null) return;
-      const cleanNext = nextPin.trim();
-      if (!/^\d{4,8}$/.test(cleanNext)) {
-        alert("الرمز يجب أن يكون من 4 إلى 8 أرقام.");
-        return;
-      }
-      const confirmPin = prompt("أعد إدخال رمز PIN الجديد للتأكيد:");
-      if (confirmPin === null || confirmPin.trim() !== cleanNext) {
-        alert("الرمزان غير متطابقين.");
-        return;
-      }
-      const nextHash = await hashPin(cleanNext);
-      localStorage.setItem(APP_PIN_STORAGE_KEY, JSON.stringify({ hash: nextHash, updatedAt: new Date().toISOString() }));
-      editUnlocked = true;
-      sessionStorage.setItem(APP_SESSION_KEY, "1");
-      syncLockUi();
-      alert("تم تعيين رمز PIN الجديد للبرنامج بالكامل.");
-    }
-
-    const coverScreen = document.getElementById("coverScreen");
-    const coverUnitId = document.getElementById("coverUnitId");
-    const coverPinInput = document.getElementById("coverPinInput");
-    const lockPill = document.getElementById("lockPill");
-    const hostBanner = document.getElementById("hostBanner");
-
-    if (!isAuthorizedHost) {
-      hostBanner.classList.add("show");
-      editUnlocked = false;
-    }
-
-    function syncLockUi() {
-      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
-      if (editUnlocked && isAuthorizedHost) {
-        lockPill.textContent = "🔓 Edit Enabled";
-        lockPill.classList.add("unlocked");
-      } else {
-        lockPill.textContent = "🔒 Read-Only";
-        lockPill.classList.remove("unlocked");
-      }
-      ["addYearBtn", "resetYearsBtn", "clearBtn"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.disabled = !(editUnlocked && isAuthorizedHost);
-      });
-      [feLocEl, feTypeEl, lastAnnualEl, feNotesEl, newYearInputEl].forEach((el) => {
-        el.readOnly = !(editUnlocked && isAuthorizedHost);
-      });
-    }
-
-    function requireEditPin() {
-      if (editUnlocked && isAuthorizedHost) return true;
-      if (!isAuthorizedHost) {
-        alert("التعديل متاح فقط على النطاق الرسمي esalah33es68-boop.github.io");
-        return false;
-      }
-      const pin = prompt("أدخل رمز PIN الخاص بالبرنامج لفتح التعديل / الحذف:");
-      if (pin === null) return false;
-      verifyAppPin(pin).then((ok) => {
-        if (ok) {
-          editUnlocked = true;
-          sessionStorage.setItem(APP_SESSION_KEY, "1");
-          syncLockUi();
-          renderGrid();
-        } else {
-          alert("رمز PIN غير صحيح.");
-        }
-      });
-      return false;
-    }
-
-    document.getElementById("unlockPinBtn").addEventListener("click", () => {
-      if (!isAuthorizedHost) {
-        alert("التعديل متاح فقط على النطاق الرسمي.");
-        return;
-      }
-      verifyAppPin(coverPinInput.value).then((ok) => {
-        if (ok) {
-          editUnlocked = true;
-          sessionStorage.setItem(APP_SESSION_KEY, "1");
-          coverPinInput.value = "";
-          coverScreen.classList.add("hidden");
-          syncLockUi();
-          renderGrid();
-        } else {
-        alert("رمز PIN غير صحيح. يمكنك الدخول في وضع القراءة والطباعة.");
-        }
-      });
-    });
-    document.getElementById("setPinBtn").addEventListener("click", setAppPinInteractive);
-    document.getElementById("coverSetPinBtn").addEventListener("click", setAppPinInteractive);
-
-    document.getElementById("enterAppBtn").addEventListener("click", () => {
-      coverScreen.classList.add("hidden");
-      syncLockUi();
-    });
-
-    document.getElementById("openCoverBtn").addEventListener("click", () => {
-      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
-      coverPinInput.value = "";
-      coverScreen.classList.remove("hidden");
-    });
-
-    syncLockUi();
-    renderGrid();
+            const removeAction = () => {
+              if (!confirm(`Remove year column ${y}? (Saved marks remain in storage)`)) return;
+              const current = loadState();
+              const currentYears = getYears(current).filter((item) => item !== y);
+              current.years = currentYears.length ? currentYears : [...DEFAULT_YEARS];
+              saveState(current);
+              renderGrid();
+            };
+            if (requireEditPin(removeAction)) removeAction();
           });
           wrap.appendChild(delBtn);
         }
@@ -635,51 +771,80 @@
             (entry.date ? `<span class="cell-date">${entry.date}</span>` : "");
 
           td.addEventListener("click", () => {
-            if (!requireEditPin()) return;
-            const current = loadState();
-            current.marks = current.marks || {};
-            const prev = current.marks[key]?.status || "";
-            const next = prev === "" ? "ok" : prev === "ok" ? "bad" : "";
-            const dateStr = next ? new Date().toISOString().slice(0, 10) : "";
-            current.marks[key] = { status: next, date: dateStr };
-            saveState(current);
-            renderGrid();
+            if (requireEditPin(() => toggleCell(key))) toggleCell(key);
           });
 
           tr.appendChild(td);
         });
         gridBody.appendChild(tr);
       });
+      syncLockUi();
       updateQr();
     }
 
     function addYear() {
-      if (!requireEditPin()) return;
-      const yr = Number(newYearInputEl.value);
-      if (!Number.isInteger(yr) || yr < 2000 || yr > 2100) {
-        alert("Enter a valid 4-digit year (2000–2100).");
-        return;
-      }
-      const state = loadState();
-      const years = getYears(state);
-      if (!years.includes(yr)) {
-        years.push(yr);
-        years.sort((a, b) => a - b);
-      }
-      state.years = years;
-      saveState(state);
-      newYearInputEl.value = "";
-      renderGrid();
+      const action = () => {
+        const yr = Number(newYearInputEl.value);
+        if (!Number.isInteger(yr) || yr < 2000 || yr > 2100) {
+          alert("Enter a valid 4-digit year (2000–2100).");
+          return;
+        }
+        const state = loadState();
+        const years = getYears(state);
+        if (!years.includes(yr)) {
+          years.push(yr);
+          years.sort((a, b) => a - b);
+        }
+        state.years = years;
+        saveState(state);
+        newYearInputEl.value = "";
+        renderGrid();
+      };
+      if (requireEditPin(action)) action();
     }
 
     function resetYears() {
-      if (!requireEditPin()) return;
-      if (!confirm("Restore default years (2027, 2028, 2029)? Saved marks will stay.")) return;
-      const state = loadState();
-      state.years = [...DEFAULT_YEARS];
-      saveState(state);
-      renderGrid();
+      const action = () => {
+        if (!confirm("Restore default years (2027, 2028, 2029)? Saved marks will stay.")) return;
+        const state = loadState();
+        state.years = [...DEFAULT_YEARS];
+        saveState(state);
+        renderGrid();
+      };
+      if (requireEditPin(action)) action();
     }
+
+    document.getElementById("unlockPinBtn").addEventListener("click", async () => {
+      if (!isAuthorizedHost) {
+        alert("التعديل متاح فقط على النطاق الرسمي.");
+        return;
+      }
+      const ok = await verifyAppPin(coverPinInput.value);
+      if (ok) {
+        editUnlocked = true;
+        sessionStorage.setItem(APP_SESSION_KEY, "1");
+        coverPinInput.value = "";
+        coverScreen.classList.add("hidden");
+        syncLockUi();
+        renderGrid();
+      } else {
+        alert("رمز PIN غير صحيح. يمكنك الدخول في وضع القراءة والطباعة.");
+      }
+    });
+
+    document.getElementById("setPinBtn").addEventListener("click", setAppPinInteractive);
+    document.getElementById("coverSetPinBtn").addEventListener("click", setAppPinInteractive);
+
+    document.getElementById("enterAppBtn").addEventListener("click", () => {
+      coverScreen.classList.add("hidden");
+      syncLockUi();
+    });
+
+    document.getElementById("openCoverBtn").addEventListener("click", () => {
+      coverUnitId.textContent = feIdEl.value.trim() || "FE-001";
+      coverPinInput.value = "";
+      coverScreen.classList.remove("hidden");
+    });
 
     document.getElementById("addYearBtn").addEventListener("click", addYear);
     document.getElementById("resetYearsBtn").addEventListener("click", resetYears);
@@ -689,6 +854,7 @@
 
     [feLocEl, feTypeEl, lastAnnualEl, feNotesEl].forEach((el) => {
       el.addEventListener("input", () => {
+        if (!editUnlocked || !isAuthorizedHost) return;
         const state = loadState();
         state.loc = feLocEl.value;
         state.type = feTypeEl.value;
@@ -709,24 +875,22 @@
     });
 
     document.getElementById("clearBtn").addEventListener("click", () => {
-      if (!requireEditPin()) return;
-      if (!confirm("Clear all marks for " + (feIdEl.value || "this extinguisher") + "?")) return;
-      const state = loadState();
-      state.marks = {};
-      saveState(state);
-      renderGrid();
+      const action = () => {
+        if (!confirm("Clear all marks for " + (feIdEl.value || "this extinguisher") + "?")) return;
+        const state = loadState();
+        state.marks = {};
+        saveState(state);
+        renderGrid();
+      };
+      if (requireEditPin(action)) action();
     });
 
     document.getElementById("printQrBtn").addEventListener("click", () => {
       updateQr();
-      document.body.classList.add("print-qr");
       window.print();
     });
-    window.addEventListener("afterprint", () => {
-      document.body.classList.remove("print-qr");
-    });
 
-        document.getElementById("copyUrlBtn").addEventListener("click", async () => {
+    document.getElementById("copyUrlBtn").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(shareUrl());
         alert("Link copied!");

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fire-app-v7';
+const CACHE_NAME = 'fire-app-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -25,6 +25,10 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.url.includes('api.qrserver.com')) return;
+  if (e.request.url.includes('fire-bg.png')) {
+    e.respondWith(fetch(e.request).catch(() => new Response('', { status: 404 })));
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then((res) => res || fetch(e.request))
   );
